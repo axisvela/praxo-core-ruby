@@ -7,21 +7,21 @@
 ## Package
 
 - package: `praxo-core`
-- registry: [RubyGems](https://rubygems.org/gems/praxo-core/versions/0.8.1)
-- source_version: `0.8.2`
-- published_version: `0.8.1`
+- registry: [RubyGems](https://rubygems.org/gems/praxo-core/versions/0.9.2)
+- source_version: `0.10.0`
+- published_version: `0.9.2`
 - install_published: `gem install praxo-core`
 - install_source: `gem install praxo-core`
-- source_tag: `ruby/v0.8.2`
+- source_tag: `ruby/v0.10.0`
 - tier: Core
 - contract: `SPEC_VERSION` `0.2.0`
 - documentation: https://axisvela.github.io/praxo-core/languages/ruby/
 
 ## Capabilities and Status
 
-- OpenAI-compatible model: native (`Praxo::Adapters::OpenAICompatible`)
-- Anthropic model: native (`Praxo::Adapters::Anthropic`; injectable transport)
-- Gemini model: native (`Praxo::Adapters::Gemini`; injectable transport)
+- OpenAI-compatible model: native (`Praxo::Adapters::OpenAICompatible`; `generate_stream` reassembles SSE content, tool calls, usage, and finish reason)
+- Anthropic model: native (`Praxo::Adapters::Anthropic`; injectable transport; `generate_stream` reassembles Anthropic SSE)
+- Gemini model: native (`Praxo::Adapters::Gemini`; injectable transport; `generate_stream` reassembles Gemini SSE)
 - MCP client: native (`Praxo::Adapters::MCPClient`; stdio, plus `HttpMCPTransport` for Streamable HTTP 2025-03-26)
 - Harmovela sink: native (`Praxo::Adapters::HarmovelaSink`)
 - OpenTelemetry sink: native (transport seam) (`OtelSink`; caller supplies OTLP/HTTP transport)
@@ -35,17 +35,27 @@
 - Markdown entry: `llms.md`
 - Compact entry: `llms.txt`
 - [Examples](https://github.com/axisvela/praxo-core/tree/main/language/ruby/examples): runnable language-specific examples.
+- [Scenario tutorials](https://github.com/axisvela/praxo-core/tree/main/language/ruby/Tutorial): scenario-oriented tutorials.
+- [Reference applications](https://github.com/axisvela/praxo-core/tree/main/language/ruby/application): AI-native reference applications.
 - Coding-agent contract: ../../docs/getting-started/coding-agents.md
 
 ## Community
 
 - X: <https://x.com/axisvela>
 - Weibo: <https://weibo.com/u/1936025761>
+- LinkedIn: <https://www.linkedin.com/company/axisvela/>
+- Facebook: <https://www.facebook.com/profile.php?id=61596905732406>
+- YouTube: <https://www.youtube.com/@axisvela>
+- Discord: <https://discord.com/channels/1575163993767809064/1575164343148875977>
+- GitHub Discussions: <https://github.com/axisvela/praxo-core/discussions>
+- GitHub Issues: <https://github.com/axisvela/praxo-core/issues>
+- Documentation: <https://axisvela.github.io/praxo-core/>
+- Architect: <https://axisvela.architect.pub>
 
 ## Boundaries
 
-- In-process framework; not an HTTP user agent, crawler, model provider, hosted
-  service, workflow engine, identity provider, or safety controller.
+- In-process framework; not a model provider, hosted service, workflow engine,
+  identity provider, or safety controller.
 - No exactly-once, sandbox-isolation, production-security, real-time, or
   physical-safety claim.
 - Registry pages are release snapshots. Verify the published version and read the

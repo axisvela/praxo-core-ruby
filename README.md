@@ -9,19 +9,36 @@ Use it when an existing Ruby application needs a governed model/tool loop
 without adding a sidecar in another language. It is not an HTTP user agent,
 crawler, hosted agent service, or model provider.
 
+## Features
+
+- A native, dependency-free Ruby agent loop with tool registration and dispatch.
+- Explicit tool scope, policy hooks, final-argument reauthorization, and HITL
+  approve, edit, reject, and respond decisions.
+- Typed events, memory, context budgets, middleware, checkpoints, and a JSON
+  Schema subset.
+- OpenAI-compatible, Anthropic, and Gemini adapters with SSE streaming; stdio
+  MCP, OpenTelemetry, Harmovela, retriever, and synchronous delegation seams.
+- Streaming callbacks, cancellation, bounded parallel tools, and run-scoped call
+  limits.
+- An MIT-licensed embedding boundary with no hosted service or provider SDK.
+
 This repository is the Ruby release source. The framework repository remains
 [`axisvela/praxo-core`](https://github.com/axisvela/praxo-core).
 
 The normative contract is [`spec/`](https://github.com/axisvela/praxo-core/blob/main/spec/README.md);
 Go remains the reference implementation.
 
+## Package
+
 - `SPEC_VERSION`: `0.2.0`
-- Core version: `0.8.2`
+- Core version: `0.10.0`
 - Tier: core
 - License: MIT
 - Dependencies: Ruby standard library only
 - Ruby source repository: https://github.com/axisvela/praxo-core-ruby
-- The latest RubyGems package is `praxo-core@0.8.2`
+- The latest RubyGems package is `praxo-core@0.9.2`
+- `0.9.2` refreshes the RubyGems README and gem description; `0.9.1` fixed
+  Ruby 3.4 Bundler loading by removing the undeclared `base64` dependency
 
 ## Registry and Coding-Agent Entry
 
@@ -29,8 +46,8 @@ Go remains the reference implementation.
 - Machine-readable entry: [llms.txt](https://github.com/axisvela/praxo-core/blob/main/language/ruby/llms.txt) and [llms.md](https://github.com/axisvela/praxo-core/blob/main/language/ruby/llms.md)
 - [Examples](https://github.com/axisvela/praxo-core/tree/main/language/ruby/examples): runnable language-specific examples.
 - Coding-agent contract: [docs/getting-started/coding-agents.md](https://github.com/axisvela/praxo-core/blob/main/docs/getting-started/coding-agents.md)
-- Registry: [RubyGems](https://rubygems.org/gems/praxo-core/versions/0.8.1)
-- Community: [X](https://x.com/axisvela) · [Weibo](https://weibo.com/u/1936025761)
+- Registry: [RubyGems](https://rubygems.org/gems/praxo-core/versions/0.9.2)
+- Community: [X](https://x.com/axisvela) · [Weibo](https://weibo.com/u/1936025761) · [LinkedIn](https://www.linkedin.com/company/axisvela/) · [Facebook](https://www.facebook.com/profile.php?id=61596905732406) · [YouTube](https://www.youtube.com/@axisvela) · [Discord](https://discord.com/channels/1575163993767809064/1575164343148875977) · [GitHub Discussions](https://github.com/axisvela/praxo-core/discussions) · [GitHub Issues](https://github.com/axisvela/praxo-core/issues) · [Documentation](https://axisvela.github.io/praxo-core/) · [Architect](https://axisvela.architect.pub)
 
 ## Get started
 
@@ -44,6 +61,7 @@ Then run the smallest deterministic example:
 
 - [Consumer starter](https://github.com/axisvela/praxo-core/tree/main/language/ruby/examples/consumer): explicit tool scope and a deny check.
 - [Live model](https://github.com/axisvela/praxo-core/tree/main/language/ruby/examples/live-model): connect an OpenAI-compatible endpoint and register `get_time`.
+- [AI commerce copilot](https://github.com/axisvela/praxo-core/tree/main/language/ruby/application): Rails-hosted catalog, quote, and review-only draft workflow with denied payment/refund effects.
 
 See the [Ruby documentation](https://axisvela.github.io/praxo-core/languages/ruby/) for the full API and the
 [language matrix](https://axisvela.github.io/praxo-core/languages/matrix/) for
@@ -81,6 +99,19 @@ The Core implements all eleven vector groups: toolcall, JSON Schema, plugin,
 memory, event, stream, checkpoint, policy, context, middleware, and the agent
 loop. It also implements human-in-the-loop interrupt decisions, and includes a
 public API snapshot and a dependency-free test runner.
+
+## Limits
+
+- Core is an execution framework, not a model provider, hosted agent service,
+  crawler, workflow engine, or production sandbox.
+- Checkpoints are recovery hints, not transactions. Core does not provide
+  durable execution, exactly-once effects, or an effect ledger.
+- Provider credentials, authentication, retries, rate limits, and durable state
+  remain application-owned.
+- The process plugin host uses JSON-Lines over stdio; it is not WASM, container,
+  or OS-level isolation.
+- Go remains the reference implementation; full Go feature parity is not
+  claimed.
 
 ## Build and test
 
@@ -136,12 +167,16 @@ execution, and run-scoped call limits:
 
 `Praxo::SSE.parse` parses OpenAI-compatible server-sent-event text and raises
 `MODEL_STREAM` for truncated streams or malformed half packets.
+`Praxo::SSE.parse_response` additionally reassembles fragmented tool calls,
+usage, and `finish_reason`; `OpenAICompatible#generate_stream` uses it with an
+injected `stream_transport` or the built-in HTTP path. Set `on_delta` on the
+agent options to use streaming.
 
 ## Model Adapters
 
 - `Praxo::Adapters::OpenAICompatible` for OpenAI, DeepSeek, Kimi/Moonshot, and
   other OpenAI-compatible endpoints.
-- `Praxo::Adapters::Anthropic` for the Anthropic Messages API.
+- `Praxo::Adapters::Anthropic` for the Anthropic Messages API, including `generate_stream` SSE reassembly.
 - `Praxo::Adapters::Gemini` for the Gemini generateContent API.
 
 Each adapter accepts a `transport` lambda for deterministic tests.
@@ -172,6 +207,11 @@ status and a bounded body. The sink adds no authentication, retries, buffering,
 ordering, or exactly-once delivery. Use HTTPS and filter sensitive event data
 before emitting.
 
+## Process plugin host
+
+`Praxo::PluginProcessHost` speaks the framework JSON-Lines process plugin
+protocol with token authentication, health handshake, invocation timeout,
+cooperative cancel, and typed call errors.
 ## Layout
 
 - `lib/praxo/` package source.
@@ -181,5 +221,5 @@ before emitting.
 
 ## Release
 
-Tag shape: `ruby/v0.8.2`. The tag targets `SPEC_VERSION` `0.2.0`. See
+Tag shape: `ruby/v0.9.0`. The tag targets `SPEC_VERSION` `0.2.0`. See
 [CHANGELOG.md](CHANGELOG.md) for per-release changes and compatibility notes.
