@@ -60,7 +60,7 @@ module Praxo
       @seq = 0
       @active = false
       @stderr = +''
-      @responses = Queue.new
+      @responses = SizedQueue.new(64)
     end
 
     def active?
@@ -83,19 +83,39 @@ module Praxo
       @process = @wait
       @reader = Thread.new do
         begin
-          @stdout.each_line do |line|
-            @responses << line.strip
+          @stdout.each_line("\n", config.max_frame + 2) do |line|
+            if line.bytesize > config.max_frame + 1
+              terminate
+              break
+            end
+            begin
+              @responses.push(line.strip, true)
+            rescue ThreadError
+              terminate
+              @responses.clear
+              @responses.push(nil, true) rescue nil
+              break
+            end
           end
         rescue IOError
           nil
         ensure
-          @responses << nil
+          begin
+            @responses.push(nil, true)
+          rescue ThreadError
+            @responses.clear
+            @responses.push(nil, true) rescue nil
+          end
         end
       end
       @stderr_reader = Thread.new do
         begin
-          @stderr_io.each_line do |line|
-            @stderr << line if @stderr.length < (16 << 10)
+          loop do
+            chunk = @stderr_io.read(4096)
+            break if chunk.nil? || chunk.empty?
+            if @stderr.bytesize < (16 << 10)
+              @stderr << chunk.byteslice(0, (16 << 10) - @stderr.bytesize)
+            end
           end
         rescue IOError
           nil
@@ -151,9 +171,8 @@ module Praxo
       encoded = "#{JSON.generate(frame)}\n"
       raise PluginCallError.new('INVALID_REQUEST', 'plugin: request frame too large') if encoded.bytesize > config.max_frame
 
-      @stdin.write(encoded)
-      @stdin.flush
       deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + timeout
+      write_frame(encoded, deadline)
       loop do
         remaining = deadline - Process.clock_gettime(Process::CLOCK_MONOTONIC)
         if remaining <= 0
@@ -191,6 +210,26 @@ module Praxo
       end
     end
 
+    def write_frame(data, deadline)
+      writer = Thread.new do
+        begin
+          @stdin.write(data)
+          @stdin.flush
+          nil
+        rescue StandardError => error
+          error
+        end
+      end
+      remaining = deadline - Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      if writer.join([remaining, 0].max).nil?
+        terminate
+        writer.kill
+        raise PluginCallError.new('TIMEOUT', 'plugin: request write timed out')
+      end
+      error = writer.value
+      raise PluginCallError.new('INTERNAL', 'plugin: write failed') if error
+    end
+
     def send_cancel(id)
       frame = {
         'id' => id,
@@ -200,8 +239,17 @@ module Praxo
         'method' => CANCEL_METHOD,
         'token' => @token
       }
-      @stdin&.write("#{JSON.generate(frame)}\n")
-      @stdin&.flush
+      data = "#{JSON.generate(frame)}\n"
+      writer = Thread.new do
+        begin
+          @stdin&.write(data)
+          @stdin&.flush
+        rescue StandardError
+          nil
+        end
+      end
+      writer.join(0.05)
+      writer.kill
     rescue StandardError
       nil
     end

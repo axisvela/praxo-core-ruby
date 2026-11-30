@@ -1,5 +1,26 @@
 # Ruby Core Release Notes
 
+## 0.12.0 - 2026-11-30
+
+Source tag `ruby/v0.12.0`; RubyGems publication pending.
+
+- Bound plugin-process writes by the invocation deadline and make cancellation
+  nonblocking. Resolve policy paths component by component so a symlink followed
+  by `..` cannot escape an allowed root, and reject empty path roots.
+
+## 0.11.0 - 2026-11-29
+
+Source tag `ruby/v0.11.0`.
+
+### Security
+
+- Bound the plugin response queue and fail fast when it is full.
+
+- Bound plugin stdout lines and capture stderr by fixed-size chunks.
+
+- Take a deep argument snapshot before authorization and re-check the final
+  allowlist after approval rewrites.
+
 ## 0.10.2 - 2026-11-27
 
 Source tag `ruby/v0.10.2`.

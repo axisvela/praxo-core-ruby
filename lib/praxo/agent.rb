@@ -1,3 +1,5 @@
+require 'securerandom'
+
 require_relative 'errors'
 require_relative 'json'
 require_relative 'models'
@@ -118,7 +120,7 @@ module Praxo
       def run(session, prompt)
         options = @options
         max_steps = options.max_steps.to_i.positive? ? options.max_steps : 8
-        run_id = "run-#{(Time.now.to_f * 1000).to_i}"
+        run_id = "run-#{SecureRandom.uuid}"
         messages = session.messages.dup
         unless options.system_prompt.to_s.empty?
           messages.unshift(Models.message_text(Models::SYSTEM, options.system_prompt))
@@ -132,13 +134,13 @@ module Praxo
           after_run(options, entered, nil, e)
           raise
         end
-        emit(options, 'run.started', session.id, run_id)
-        emit_stream(options, Models.stream_part(
-          run_id: run_id, session_id: session.id, kind: 'values',
-          step: 0, data: prompt.to_s
-        ))
         after_run_invoked = false
         begin
+          emit(options, 'run.started', session.id, run_id)
+          emit_stream(options, Models.stream_part(
+            run_id: run_id, session_id: session.id, kind: 'values',
+            step: 0, data: prompt.to_s
+          ))
           (1..max_steps).each do |step|
             check_cancelled(options)
             authorize(options, Models.action(kind: 'model.generate', session_id: session.id))
@@ -186,7 +188,11 @@ module Praxo
           Praxo.error('AGENT_MAX_STEPS', 'maximum steps')
         rescue StandardError => e
           after_run(options, entered, nil, e) unless after_run_invoked
-          emit(options, 'run.failed', session.id, run_id, { 'error' => e.message })
+          begin
+            emit(options, 'run.failed', session.id, run_id, { 'error' => e.message })
+          rescue StandardError
+            nil
+          end
           raise
         end
       end
@@ -233,13 +239,13 @@ module Praxo
 
       def prepare_tool(options, call, run_id, session_id)
         original_name = call.name
-        original_arguments = call.arguments
+        original_arguments = deep_copy(call.arguments)
         unless allowed?(options, original_name)
           Praxo.error('AGENT_TOOL_NOT_ALLOWED', "tool #{original_name} is not allowed")
         end
         authorize(options, Models.action(
           kind: 'tool.invoke', session_id: session_id,
-          tool_name: original_name, arguments: original_arguments
+          tool_name: original_name, arguments: deep_copy(original_arguments)
         ))
         options.middleware.each do |middleware|
           next unless middleware.respond_to?(:before_tool)
@@ -251,17 +257,23 @@ module Praxo
         interrupt = apply_interrupt(options, call, run_id, session_id)
         call = interrupt[:call]
         return [RespondTool.new(interrupt[:value]), call] if interrupt[:skip]
+        unless allowed?(options, call.name)
+          Praxo.error('AGENT_TOOL_NOT_ALLOWED', "tool #{call.name} is not allowed")
+        end
         if call.name != original_name || call.arguments != original_arguments
           authorize(options, Models.action(
             kind: 'tool.invoke', session_id: session_id,
-            tool_name: call.name, arguments: call.arguments
+            tool_name: call.name, arguments: deep_copy(call.arguments)
           ))
         end
         Praxo.error('TOOL_NOT_FOUND', 'tool is not registered') unless options.tools
-        tool = options.tools.get(call.name)
+        execution = Models.tool_call(
+          id: call.id, name: call.name, arguments: deep_copy(call.arguments)
+        )
+        tool = options.tools.get(execution.name)
         emit(options, 'tool.call', session_id, run_id,
-             { 'name' => call.name, 'arguments' => call.arguments || {} })
-        [tool, call]
+             { 'name' => execution.name, 'arguments' => deep_copy(execution.arguments) })
+        [tool, execution]
       end
 
       def apply_interrupt(options, call, run_id, session_id)
@@ -330,6 +342,10 @@ module Praxo
 
       def allowed?(options, name)
         options.allowed_tools.empty? || options.allowed_tools.include?(name)
+      end
+
+      def deep_copy(value)
+        Json.parse(Json.stringify(value))
       end
 
       def before_run(options, entered, run_id, prompt)
