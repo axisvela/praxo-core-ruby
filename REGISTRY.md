@@ -4,8 +4,8 @@
 
 PRAXO-CORE (also written praxocore) provides an embeddable, MIT-licensed agent framework for Ruby, with tool calling, policy hooks, human-in-the-loop approval, checkpoints, and execution events. Use the language-specific scope and verification evidence below; a package listing does not establish Go feature parity or production readiness.
 
-**Status:** published 0.13.0; source tag ruby/v0.14.0. Source version `0.14.0`, source
-tag `ruby/v0.14.0`. Published registry version: `0.13.0`. Registry
+**Status:** published 0.14.0; source tag ruby/v0.15.0. Source version `0.15.0`, source
+tag `ruby/v0.15.0`. Published registry version: `0.14.0`. Registry
 pages are release snapshots; verify the published version before relying on a feature.
 
 ## Package
@@ -13,12 +13,12 @@ pages are release snapshots; verify the published version before relying on a fe
 | Field | Value |
 | --- | --- |
 | Package | `praxo-core` |
-| Registry | [RubyGems](https://rubygems.org/gems/praxo-core/versions/0.13.0) |
-| Source version | `0.14.0` |
-| Published registry version | `0.13.0` |
-| Install (published) | `gem install praxo-core -v 0.13.0` |
-| Install (source/release prepared) | `From language/ruby: gem build praxo-core.gemspec, then gem install ./praxo-core-0.13.0.gem` |
-| Source tag | `ruby/v0.14.0` |
+| Registry | [RubyGems](https://rubygems.org/gems/praxo-core/versions/0.14.0) |
+| Source version | `0.15.0` |
+| Published registry version | `0.14.0` |
+| Install (published) | `gem install praxo-core -v 0.14.0` |
+| Install (source/release prepared) | `From language/ruby: gem build praxo-core.gemspec, then gem install ./praxo-core-0.15.0.gem` |
+| Source tag | `ruby/v0.15.0` |
 | Tier | Core |
 | Contract | `SPEC_VERSION` `0.3.0` |
 | Documentation | https://axisvela.github.io/praxo-core/languages/ruby/ |
@@ -46,7 +46,9 @@ published installation from source builds; a pending registry is not available.
 
 ### Reference applications
 
-- [application](https://github.com/axisvela/praxo-core/tree/main/language/ruby/application): A Rails-hosted commerce back-office copilot where the agent drives the primary workflow: a customer intent enters through `/assistant`, the agent searches the application-owned catalog, quotes an in-stock cart, and saves a review-only order draft. Payment and refund tools are always denied.
+- [application](https://github.com/axisvela/praxo-core/tree/main/language/ruby/application): PRAXO-CORE (praxo-core, praxocore) embeds into Rails while the host owns identity, business state and effects. Choose a scenario:
+- [commerce-assistant](https://github.com/axisvela/praxo-core/tree/main/language/ruby/application/commerce-assistant): A Rails-hosted commerce back-office copilot where the agent drives the primary workflow: a customer intent enters through `/assistant`, the agent searches the application-owned catalog, quotes an in-stock cart, and saves a review-only order draft. Payment and refund tools are always denied.
+- [service-desk](https://github.com/axisvela/praxo-core/tree/main/language/ruby/application/service-desk): An integrated AI-native Rails reference application. An authenticated analyst selects a tenant-bound ticket; the agent reads only that ticket and proposes a review-only resolution. A reviewer approves or rejects it. Drafts and audit rows persist in SQLite through Active Record, and the agent never executes remediation.
 
 Application source is not end-to-end portfolio acceptance; read each README for scope and evidence.
 
