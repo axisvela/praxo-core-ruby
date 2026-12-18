@@ -1,5 +1,31 @@
 # Ruby Core Release Notes
 
+## Unreleased
+
+## 0.18.0 - 2026-12-18
+
+Source tag `ruby/v0.18.0`.
+
+- Isolate plugin environments/process groups, stream and bound provider/MCP/event-sink responses, and align PII redaction helpers.
+
+## 0.17.0 - 2026-12-13
+
+Source tag `ruby/v0.17.0`.
+
+- Resolve experimental portable-config extensions only after model, tool, and
+  policy binding, so a missing binding has no extension side effect.
+- File entry points bound reads before parsing.
+- No stable API or active wire contract change.
+
+## 0.16.0 - 2026-12-12
+
+Source tag `ruby/v0.16.0`; RubyGems publication follows the release workflow.
+
+- Add an internal experimental portable-configuration loader under
+  `lib/praxo/experimental/` with strict duplicate-key/UTF-8 scanning, schema and
+  semantics validation, declarative extensions, and tool scope.
+- No stable public API or wire contract change.
+
 ## 0.15.0 - 2026-12-08
 
 Source tag `ruby/v0.15.0`; RubyGems publication follows the release workflow.

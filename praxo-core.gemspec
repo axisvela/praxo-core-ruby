@@ -2,7 +2,7 @@ Gem::Specification.new do |spec|
   spec.name = "praxo-core"
   spec.version = File.read(File.expand_path("VERSION", __dir__)).strip
   spec.authors = ["AxisVela"]
-  spec.email = ["releases@axisvela.com"]
+  spec.email = ["han.hhuiwen@gmail.com"]
 
   spec.summary = "PRAXO-CORE (praxocore): embeddable, policy-governed AI agent framework for Ruby"
   spec.description = <<~DESC.strip
@@ -32,7 +32,7 @@ Gem::Specification.new do |spec|
     "documentation_uri" => "https://axisvela.github.io/praxo-core/languages/ruby/"
   }
 
-  spec.files = Dir["lib/**/*.rb", "api/**/*.txt", "LICENSE", "README.md",
+  spec.files = Dir["lib/**/*.rb", "api/**/*.txt", "tests/**/*.rb", "spec/proposals/portable-config/**/*", "LICENSE", "README.md",
                    "REGISTRY.md", "llms.txt", "llms.md"]
   spec.require_paths = ["lib"]
 end
