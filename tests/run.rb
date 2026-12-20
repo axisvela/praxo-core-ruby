@@ -39,6 +39,8 @@ check(Praxo::JsonSchema.validate(J.parse('{"enum":[]}'), 'b').empty?, 'schema em
 check(Praxo::JsonSchema.validate(J.parse('{"type":"number","enum":[1]}'), 1.0).empty?, 'schema numeric enum')
 check(Praxo::JsonSchema.validate(J.parse('{"type":"number","enum":[1]}'), true).length == 1, 'schema bool enum reject')
 check(Praxo::JsonSchema.validate(J.parse('{"type":"object","enum":[{"x":1}]}'), { 'x' => 1.0 }).empty?, 'schema object enum')
+require_relative 'portable_pattern_test'
+PortablePatternTest.run
 
 manifest = Praxo::Plugin.parse_manifest(
   '{"schemaVersion":1,"id":"com.example.echo","version":"1.0.0",' \
@@ -571,6 +573,12 @@ cancel_options.cancellation = -> { cancel_flag[:value] }
 cancel_options.middleware = [cancel_middleware]
 cancel_sink = TestSink.new
 cancel_options.events = cancel_sink
+cancel_projections = []
+cancel_options.on_stream = lambda { |part|
+  if part.kind == 'values' && part.data.is_a?(Hash) && part.data['status']
+    cancel_projections << part.data
+  end
+}
 caught = false
 begin
   Praxo::Agent.run_agent(cancel_options, M.session(id: 's1'), 'go')
@@ -579,6 +587,8 @@ rescue Praxo::Error => e
 end
 check(caught && cancel_after == ['AGENT_CANCELLED'], 'ruby model cancellation cleanup')
 check(cancel_sink.types == %w[run.started run.failed], 'ruby model cancellation events')
+check(cancel_projections == [{ 'status' => 'cancelled', 'reason' => 'AGENT_CANCELLED' }],
+      'ruby cancellation stream projection')
 
 tool_cancel_flag = { value: false }
 tool_cancel_tool = Praxo::Agent::FuncTool.new('wait', 'wait', lambda { |_args|
@@ -1583,5 +1593,8 @@ end
 
 require_relative 'portable_config_test'
 PortableConfigTests.run(->(condition, message) { check(condition, message) })
+
+require_relative 'execution_runtime_test'
+ExecutionRuntimeTests.run
 
 puts 'ruby core tests passed'

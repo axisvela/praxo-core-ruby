@@ -99,7 +99,7 @@ Runnable examples live under [`language/ruby/examples`](https://github.com/axisv
 ## Package
 
 - `SPEC_VERSION`: `0.3.0`
-- Core version: `0.20.0`
+- Core version: `0.21.0`
 - Tier: core
 - License: MIT
 - Dependencies: Ruby standard library only
@@ -220,6 +220,14 @@ execution, and run-scoped call limits:
   thread safety.
 - `Middleware::CallLimit` keeps counters per run ID, so independent runs do not
   share limits.
+- `deadline` accepts a numeric duration in seconds. Expired deadlines map to
+  `AGENT_DEADLINE_EXCEEDED`, while `Praxo::Execution.deadline_scope`,
+  `remaining_time`, `deadline_expired?`, and `deadline_owned?` expose the
+  run-scoped monotonic context.
+- `outcome_ledger` accepts an `OutcomeLedger` object or a callable receiving one
+  `OutcomeRecord` per terminal run outcome. `MemoryOutcomeLedger` provides
+  validated in-memory `load_outcome` and `all_records` access, and secondary
+  cleanup or ledger failures remain attached to the primary error or result.
 
 `Praxo::SSE.parse` parses OpenAI-compatible server-sent-event text and raises
 `MODEL_STREAM` for truncated streams or malformed half packets.
@@ -277,6 +285,6 @@ cooperative cancel, and typed call errors.
 
 ## Release
 
-Tag shape: `ruby/v0.20.0`. The tag targets `SPEC_VERSION` `0.3.0`. See
+Tag shape: `ruby/v0.21.0`. The tag targets `SPEC_VERSION` `0.3.0`. See
 [CHANGELOG.md](CHANGELOG.md) for per-release changes and compatibility notes.
 
