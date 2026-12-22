@@ -8,10 +8,10 @@ This is a language-specific discovery entry, not a guarantee of indexing or adop
 
 - package: `praxo-core`
 - registry: [RubyGems](https://rubygems.org/gems/praxo-core)
-- version: `0.22.0`
+- version: `0.23.0`
 - install: `gem install praxo-core`
-- install_source: `From language/ruby: gem build praxo-core.gemspec, then gem install ./praxo-core-0.22.0.gem`
-- source_tag: `ruby/v0.22.0`
+- install_source: `From language/ruby: gem build praxo-core.gemspec, then gem install ./praxo-core-0.23.0.gem`
+- source_tag: `ruby/v0.23.0`
 - tier: Core
 - contract: `SPEC_VERSION` `0.3.0`
 - documentation: https://axisvela.github.io/praxo-core/languages/ruby/
@@ -53,7 +53,7 @@ Application source is not end-to-end portfolio acceptance; read each README for 
 - OpenAI-compatible model: native (`Praxo::Adapters::OpenAICompatible`; `generate_stream` reassembles SSE content, tool calls, usage, and finish reason)
 - Anthropic model: native (`Praxo::Adapters::Anthropic`; injectable transport; `generate_stream` reassembles Anthropic SSE)
 - Gemini model: native (`Praxo::Adapters::Gemini`; injectable transport; `generate_stream` reassembles Gemini SSE)
-- MCP client: native (`Praxo::Adapters::MCPClient`; stdio, plus `HttpMCPTransport` for Streamable HTTP 2025-03-26)
+- MCP client: native (`Praxo::Adapters::MCPClient`; stdio, plus `HttpMCPTransport` for Streamable HTTP 2025-03-26; loopback coverage includes session/protocol headers, SSE, DELETE, redirect refusal, empty non-2xx rejection and timeout mapping)
 - Harmovela sink: native (`Praxo::Adapters::HarmovelaSink`)
 - OpenTelemetry sink: native (transport seam) (`OtelSink` and `OtelMetrics`; caller supplies OTLP/HTTP transport)
 - Subagent delegation: native (`Delegation::SubagentManager`)
